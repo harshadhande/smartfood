@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block auth_content %}
+<style>
+  body { background: linear-gradient(135deg, #1b5e3b 0%, #2d9b6a 50%, #4ade80 100%); min-height:100vh; }
+  .auth-wrapper { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .auth-card { background:#fff; border-radius:24px; box-shadow:0 24px 80px rgba(0,0,0,.2);
+    width:100%; max-width:440px; overflow:hidden; }
+  .auth-header { background:linear-gradient(135deg, #1b5e3b, #2d9b6a); padding:30px 32px 24px; text-align:center; }
+  .auth-header .logo-circle { width:56px; height:56px; background:rgba(255,255,255,.2);
+    border-radius:18px; display:flex; align-items:center; justify-content:center;
+    font-size:24px; color:#fff; margin:0 auto 12px; }
+  .auth-header h2 { color:#fff; font-family:'Poppins',sans-serif; font-weight:800; font-size:1.4rem; margin:0; }
+  .auth-header p { color:rgba(255,255,255,.75); font-size:.83rem; margin:4px 0 0; }
+  .auth-body { padding:28px 32px 32px; }
+  .form-label { font-weight:700; font-size:.82rem; color:#374151; margin-bottom:6px; }
+  .input-icon { position:relative; }
+  .input-icon i { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#9ca3af; }
+  .input-icon .form-control { padding-left:38px; }
+  .btn-auth { background:linear-gradient(135deg,#2d9b6a,#1b5e3b); color:#fff; border:none;
+    border-radius:12px; padding:13px; font-weight:700; font-size:.95rem; width:100%;transition:.2s; }
+  .btn-auth:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(45,155,106,.4); color:#fff; }
+</style>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo-circle"><i class="fas fa-user-plus"></i></div>
+      <h2>Create Account</h2>
+      <p>Join SmartFWMS – Fight food waste today</p>
+    </div>
+    <div class="auth-body">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} py-2 mb-3" style="border-radius:10px;font-size:.82rem;">{{ msg }}</div>
+      {% endfor %}{% endif %}{% endwith %}
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <div class="input-icon">
+            <i class="fas fa-user"></i>
+            <input type="text" name="name" class="form-control" placeholder="Your full name" required/>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email Address</label>
+          <div class="input-icon">
+            <i class="fas fa-envelope"></i>
+            <input type="email" name="email" class="form-control" placeholder="you@example.com" required/>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Password</label>
+          <div class="input-icon">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="password" class="form-control" placeholder="Min 8 characters" required minlength="6"/>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-auth"><i class="fas fa-check me-2"></i>Create Account</button>
+      </form>
+      <p class="text-center mt-3 mb-0" style="font-size:.85rem;">Already have an account?
+        <a href="{{ url_for('login') }}" style="color:#2d9b6a;font-weight:700;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

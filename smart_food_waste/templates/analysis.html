@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Waste Analysis{% endblock %}
+{% block page_title %}Waste Analysis Dashboard{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <!-- Monthly Trend -->
+  <div class="col-lg-8">
+    <div class="card-custom">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-chart-line me-2 text-success"></i>Monthly Waste Trend (Last 12 Months)</h6>
+      </div>
+      <div class="p-3"><canvas id="monthlyChart" height="200"></canvas></div>
+    </div>
+  </div>
+  <!-- Summary Stats -->
+  <div class="col-lg-4">
+    <div class="card-custom h-100">
+      <div class="card-header-custom"><h6><i class="fas fa-chart-pie me-2 text-primary"></i>Waste by Category</h6></div>
+      <div class="p-3 d-flex align-items-center justify-content-center">
+        <canvas id="catChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <!-- Reason Breakdown -->
+  <div class="col-lg-6">
+    <div class="card-custom">
+      <div class="card-header-custom"><h6><i class="fas fa-chart-bar me-2 text-warning"></i>Reasons for Waste</h6></div>
+      <div class="p-3"><canvas id="reasonChart" height="220"></canvas></div>
+    </div>
+  </div>
+  <!-- Monthly Report Table -->
+  <div class="col-lg-6">
+    <div class="card-custom">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-table me-2 text-info"></i>Monthly Report</h6>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom mb-0">
+          <thead><tr><th>Month</th><th>Waste (kg)</th><th>Records</th><th>CO₂ Equiv.</th></tr></thead>
+          <tbody>
+          {% for m in monthly %}
+          <tr>
+            <td><strong>{{ m['month'] }}</strong></td>
+            <td>{{ "%.2f"|format(m['total']) }}</td>
+            <td>{{ m['count'] }}</td>
+            <td class="text-muted">{{ "%.1f"|format(m['total'] * 2.5) }} kg</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-3">No data yet</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- Category table -->
+  <div class="col-12">
+    <div class="card-custom">
+      <div class="card-header-custom"><h6><i class="fas fa-layer-group me-2"></i>Category Breakdown</h6></div>
+      <div class="table-responsive">
+        <table class="table table-custom mb-0">
+          <thead><tr><th>Category</th><th>Total Waste</th><th>Records</th><th>% of Total</th><th>Visual</th></tr></thead>
+          <tbody>
+          {% set grand_total = categories | sum(attribute='total') %}
+          {% for c in categories %}
+          {% set pct = ((c['total'] / grand_total * 100) if grand_total > 0 else 0)|round(1) %}
+          <tr>
+            <td><span class="badge badge-cat">{{ c['category'] }}</span></td>
+            <td><strong>{{ "%.2f"|format(c['total']) }} kg</strong></td>
+            <td>{{ c['count'] }}</td>
+            <td>{{ pct }}%</td>
+            <td style="width:200px;">
+              <div style="background:#f0f0f0;border-radius:4px;height:8px;">
+                <div style="background:#2d9b6a;width:{{ pct }}%;height:8px;border-radius:4px;transition:.5s;"></div>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No data yet. Start logging waste!</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const monthly = {{ monthly | tojson }};
+const categories = {{ categories | tojson }};
+const reasons = {{ reasons | tojson }};
+const COLORS = ['#2d9b6a','#4ade80','#f97316','#3b82f6','#a855f7','#ec4899','#14b8a6','#f59e0b','#ef4444'];
+
+new Chart(document.getElementById('monthlyChart'),{
+  type:'line',
+  data:{
+    labels:monthly.map(d=>d.month).reverse(),
+    datasets:[{label:'Waste (kg)',data:monthly.map(d=>d.total).reverse(),
+      borderColor:'#2d9b6a',backgroundColor:'rgba(45,155,106,.1)',
+      tension:.4,fill:true,pointBackgroundColor:'#2d9b6a',pointRadius:5}]
+  },
+  options:{responsive:true,plugins:{legend:{display:false}},
+    scales:{y:{grid:{color:'#f0f0f0'}},x:{grid:{display:false}}}}
+});
+
+if(categories.length){
+  new Chart(document.getElementById('catChart'),{
+    type:'doughnut',
+    data:{labels:categories.map(d=>d.category),
+      datasets:[{data:categories.map(d=>d.total),backgroundColor:COLORS,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8}}}}
+  });
+}
+
+if(reasons.length){
+  new Chart(document.getElementById('reasonChart'),{
+    type:'bar',
+    data:{labels:reasons.map(d=>d.reason),
+      datasets:[{label:'Count',data:reasons.map(d=>d.count),backgroundColor:COLORS,borderRadius:8}]},
+    options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'#f0f0f0'}},y:{grid:{display:false}}}}
+  });
+}
+</script>
+{% endblock %}

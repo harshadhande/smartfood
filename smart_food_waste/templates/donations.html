@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Food Donations{% endblock %}
+{% block page_title %}Food Donation Management{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <p class="text-muted mb-0" style="font-size:.85rem;">Donate surplus food or find available donations near you</p>
+  <a href="{{ url_for('donation_add') }}" class="btn btn-green"><i class="fas fa-plus me-2"></i>Post Donation</a>
+</div>
+
+<div class="row g-4">
+  <!-- My Donations -->
+  <div class="col-lg-6">
+    <div class="card-custom">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-heart me-2 text-danger"></i>My Donations</h6>
+        <span class="badge bg-secondary">{{ my_donations|length }}</span>
+      </div>
+      <div class="p-3 d-flex flex-column gap-2">
+        {% if my_donations %}
+          {% for d in my_donations %}
+          <div class="donation-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <strong style="font-size:.9rem;">{{ d['food_name'] }}</strong>
+                <div class="text-muted" style="font-size:.78rem;">{{ d['quantity'] }} {{ d['unit'] }}</div>
+              </div>
+              <span class="status-badge status-{{ d['status'] }}">{{ d['status'].title() }}</span>
+            </div>
+            <div style="font-size:.78rem;color:#6b7280;">
+              <i class="fas fa-map-marker-alt me-1"></i>{{ d['pickup_address'][:40] }}...<br>
+              <i class="fas fa-phone me-1"></i>{{ d['contact'] }}
+              {% if d['expiry_date'] %} · <i class="fas fa-calendar me-1"></i>Expires: {{ d['expiry_date'] }}{% endif %}
+            </div>
+            {% if d['status'] == 'pending' %}
+            <form method="POST" action="{{ url_for('donation_update_status', did=d['id']) }}" class="mt-2">
+              <input type="hidden" name="status" value="completed">
+              <button class="btn btn-sm btn-outline-success" style="border-radius:8px;font-size:.75rem;">
+                <i class="fas fa-check me-1"></i>Mark Completed
+              </button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="fas fa-hand-holding-heart fa-2x mb-2 d-block" style="color:#d1d5db;"></i>
+            You haven't posted any donations yet.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Available Donations -->
+  <div class="col-lg-6">
+    <div class="card-custom">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-gift me-2 text-success"></i>Available from Community</h6>
+        <span class="badge bg-success">{{ available|length }}</span>
+      </div>
+      <div class="p-3 d-flex flex-column gap-2">
+        {% if available %}
+          {% for d in available %}
+          <div class="donation-card" style="border-left:3px solid #2d9b6a;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <strong style="font-size:.9rem;">{{ d['food_name'] }}</strong>
+                <div class="text-muted" style="font-size:.78rem;">{{ d['quantity'] }} {{ d['unit'] }} · by {{ d['donor_name'] }}</div>
+              </div>
+              <span class="status-badge status-pending">Available</span>
+            </div>
+            <div style="font-size:.78rem;color:#6b7280;">
+              <i class="fas fa-map-marker-alt me-1 text-success"></i>{{ d['pickup_address'] }}<br>
+              <i class="fas fa-phone me-1 text-success"></i>{{ d['contact'] }}
+              {% if d['expiry_date'] %} · <i class="fas fa-calendar me-1"></i>Until {{ d['expiry_date'] }}{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="fas fa-box-open fa-2x mb-2 d-block" style="color:#d1d5db;"></i>
+            No donations available right now. Be the first to donate!
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

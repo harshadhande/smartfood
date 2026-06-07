@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Control Panel{% endblock %}
+{% block content %}
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="icon-box mb-2" style="background:#eff6ff;"><i class="fas fa-users" style="color:#3b82f6;"></i></div>
+      <div class="stat-value" style="color:#3b82f6;">{{ total_users }}</div>
+      <div class="stat-label">Registered Users</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="icon-box mb-2" style="background:#e8f7f0;"><i class="fas fa-trash-can" style="color:#2d9b6a;"></i></div>
+      <div class="stat-value" style="color:#2d9b6a;">{{ total_waste }}</div>
+      <div class="stat-label">Total Waste (kg)</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="icon-box mb-2" style="background:#fff3e8;"><i class="fas fa-hand-holding-heart" style="color:#f97316;"></i></div>
+      <div class="stat-value" style="color:#f97316;">{{ total_donations }}</div>
+      <div class="stat-label">Total Donations</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="icon-box mb-2" style="background:#fef3c7;"><i class="fas fa-clock" style="color:#d97706;"></i></div>
+      <div class="stat-value" style="color:#d97706;">{{ pending_donations }}</div>
+      <div class="stat-label">Pending Donations</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Monthly Chart -->
+  <div class="col-lg-7">
+    <div class="card-custom">
+      <div class="card-header-custom"><h6><i class="fas fa-chart-line me-2 text-success"></i>System-Wide Monthly Waste</h6></div>
+      <div class="p-3"><canvas id="adminMonthly" height="200"></canvas></div>
+    </div>
+  </div>
+  <!-- Category Chart -->
+  <div class="col-lg-5">
+    <div class="card-custom">
+      <div class="card-header-custom"><h6><i class="fas fa-chart-pie me-2"></i>Waste by Category</h6></div>
+      <div class="p-3 d-flex justify-content-center"><canvas id="adminCat" height="220" style="max-width:260px;"></canvas></div>
+    </div>
+  </div>
+  <!-- Users Table -->
+  <div class="col-12">
+    <div class="card-custom">
+      <div class="card-header-custom"><h6><i class="fas fa-users me-2 text-primary"></i>All Users</h6></div>
+      <div class="table-responsive">
+        <table class="table table-custom mb-0">
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Records</th><th>Total Waste</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td><strong>{{ u['name'] }}</strong></td>
+            <td class="text-muted">{{ u['email'] }}</td>
+            <td>{{ u['waste_count'] }}</td>
+            <td><strong>{{ "%.2f"|format(u['total_waste']) }} kg</strong></td>
+            <td class="text-muted">{{ u['created_at'][:10] }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin_delete_user', uid=u['id']) }}" onsubmit="return confirm('Delete user and all their data?')">
+                <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;padding:4px 10px;">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-3">No users registered yet</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- All Donations -->
+  <div class="col-12">
+    <div class="card-custom">
+      <div class="card-header-custom"><h6><i class="fas fa-hand-holding-heart me-2 text-danger"></i>All Donation Requests</h6></div>
+      <div class="table-responsive">
+        <table class="table table-custom mb-0">
+          <thead><tr><th>Donor</th><th>Food</th><th>Qty</th><th>Address</th><th>Contact</th><th>Status</th><th>Date</th><th>Update</th></tr></thead>
+          <tbody>
+          {% for d in all_donations %}
+          <tr>
+            <td><strong>{{ d['donor_name'] }}</strong></td>
+            <td>{{ d['food_name'] }}</td>
+            <td>{{ d['quantity'] }} {{ d['unit'] }}</td>
+            <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ d['pickup_address'] }}</td>
+            <td>{{ d['contact'] }}</td>
+            <td><span class="status-badge status-{{ d['status'] }}">{{ d['status'].title() }}</span></td>
+            <td class="text-muted">{{ d['created_at'][:10] }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin_update_donation', did=d['id']) }}" class="d-flex gap-1">
+                <select name="status" class="form-select form-select-sm" style="width:auto;border-radius:8px;font-size:.75rem;">
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <button class="btn btn-sm btn-green" style="padding:4px 10px;font-size:.75rem;">✓</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-3">No donations yet</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const monthly = {{ monthly | tojson }};
+const cats = {{ categories | tojson }};
+const COLORS=['#2d9b6a','#4ade80','#f97316','#3b82f6','#a855f7','#ec4899','#14b8a6','#f59e0b'];
+
+new Chart(document.getElementById('adminMonthly'),{
+  type:'bar',
+  data:{labels:monthly.map(d=>d.month).reverse(),
+    datasets:[{label:'Waste (kg)',data:monthly.map(d=>d.total).reverse(),
+      backgroundColor:'rgba(45,155,106,.2)',borderColor:'#2d9b6a',borderWidth:2,borderRadius:8}]},
+  options:{responsive:true,plugins:{legend:{display:false}},
+    scales:{y:{grid:{color:'#f0f0f0'}},x:{grid:{display:false}}}}
+});
+
+if(cats.length){
+  new Chart(document.getElementById('adminCat'),{
+    type:'doughnut',
+    data:{labels:cats.map(d=>d.category),
+      datasets:[{data:cats.map(d=>d.total),backgroundColor:COLORS,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8}}}}
+  });
+}
+</script>
+{% endblock %}

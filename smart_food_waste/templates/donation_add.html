@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Post Donation{% endblock %}
+{% block page_title %}Post a Food Donation{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card-custom">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-hand-holding-heart me-2 text-danger"></i>Donate Surplus Food</h6>
+      </div>
+      <div class="p-4">
+        <div class="alert" style="background:#e8f7f0;border:1px solid #bbf7d0;border-radius:12px;font-size:.82rem;color:#166534;">
+          <i class="fas fa-info-circle me-2"></i>
+          Share food that is still safe to consume but you cannot use. Reduce waste and help someone in need!
+        </div>
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-bold">Food Item Name <span class="text-danger">*</span></label>
+              <input type="text" name="food_name" class="form-control" placeholder="e.g. Fresh Vegetables, Packaged Rice" required/>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">Quantity <span class="text-danger">*</span></label>
+              <input type="number" name="quantity" class="form-control" step="0.01" min="0.01" required/>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">Unit <span class="text-danger">*</span></label>
+              <select name="unit" class="form-select" required>
+                <option value="kg">Kilograms (kg)</option>
+                <option value="g">Grams (g)</option>
+                <option value="L">Litres (L)</option>
+                <option value="pieces">Pieces</option>
+                <option value="packets">Packets</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">Best Before / Expiry Date <span class="text-muted fw-normal">(optional)</span></label>
+              <input type="date" name="expiry_date" class="form-control"/>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">Pickup Address <span class="text-danger">*</span></label>
+              <textarea name="pickup_address" class="form-control" rows="2" placeholder="Full address where food can be collected" required></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">Contact Number <span class="text-danger">*</span></label>
+              <input type="text" name="contact" class="form-control" placeholder="+91 XXXXX XXXXX" required/>
+            </div>
+            <div class="col-12 d-flex gap-2 pt-2">
+              <button type="submit" class="btn btn-green px-4"><i class="fas fa-paper-plane me-2"></i>Post Donation</button>
+              <a href="{{ url_for('donation_list') }}" class="btn btn-outline-secondary px-4" style="border-radius:10px;">Cancel</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

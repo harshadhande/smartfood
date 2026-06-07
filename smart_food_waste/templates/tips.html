@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Tips & Awareness{% endblock %}
+{% block page_title %}Food Saving Tips & Awareness{% endblock %}
+{% block content %}
+<div class="card-custom mb-4" style="background:linear-gradient(135deg,#1b5e3b,#2d9b6a);border:none;color:#fff;">
+  <div class="p-4 text-center">
+    <i class="fas fa-earth-asia fa-2x mb-2"></i>
+    <h5 class="fw-bold">Did You Know?</h5>
+    <p class="mb-0" style="font-size:.9rem;opacity:.9;">Globally, <strong>1/3 of all food produced</strong> is wasted — that's 1.3 billion tonnes per year.
+    In India alone, food worth ₹92,000 crore is wasted annually. Small changes make a huge difference!</p>
+  </div>
+</div>
+
+<!-- Filter buttons -->
+<div class="d-flex gap-2 flex-wrap mb-4">
+  <button class="btn btn-green btn-sm filter-btn active" data-cat="all">All Tips</button>
+  {% set cats = tips | map(attribute='category') | unique | list %}
+  {% for cat in cats %}
+  <button class="btn btn-outline-green btn-sm filter-btn" data-cat="{{ cat }}">{{ cat }}</button>
+  {% endfor %}
+</div>
+
+<div class="row g-3" id="tipsGrid">
+  {% for tip in tips %}
+  <div class="col-md-6 col-lg-4 tip-item" data-cat="{{ tip['category'] }}">
+    <div class="card-custom p-4 h-100" style="transition:.2s;">
+      <div class="tip-cat-badge mb-2">{{ tip['category'] }}</div>
+      <h6 class="fw-bold" style="color:#1a2e1e;font-family:'Poppins',sans-serif;">{{ tip['title'] }}</h6>
+      <p class="mb-0 text-muted" style="font-size:.85rem;line-height:1.6;">{{ tip['content'] }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mt-2">
+  <div class="col-md-4">
+    <div class="card-custom p-3 text-center" style="border-color:#bbf7d0;background:#f0fdf4;">
+      <div style="font-size:2.5rem;">🥦</div>
+      <h6 class="fw-bold mt-2" style="color:#1a2e1e;">Buy Less, Buy Fresh</h6>
+      <p class="text-muted mb-0" style="font-size:.8rem;">Shop for 2–3 days at a time instead of a full week to keep produce fresh.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-custom p-3 text-center" style="border-color:#bfdbfe;background:#eff6ff;">
+      <div style="font-size:2.5rem;">📱</div>
+      <h6 class="fw-bold mt-2" style="color:#1a2e1e;">Use This App Daily</h6>
+      <p class="text-muted mb-0" style="font-size:.8rem;">Logging your waste daily makes you 3× more likely to reduce it over time.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-custom p-3 text-center" style="border-color:#fde68a;background:#fef3c7;">
+      <div style="font-size:2.5rem;">🤝</div>
+      <h6 class="fw-bold mt-2" style="color:#1a2e1e;">Share & Donate</h6>
+      <p class="text-muted mb-0" style="font-size:.8rem;">When you can't use food, donate it. One person's excess is another's meal.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>{b.classList.remove('active','btn-green');b.classList.add('btn-outline-green');});
+    btn.classList.add('active','btn-green'); btn.classList.remove('btn-outline-green');
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('.tip-item').forEach(item=>{
+      item.style.display=(cat==='all'||item.dataset.cat===cat)?'':'none';
+    });
+  });
+});
+</script>
+{% endblock %}

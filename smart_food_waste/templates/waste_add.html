@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Log Food Waste{% endblock %}
+{% block page_title %}Log Food Waste{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card-custom">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-plus-circle me-2 text-success"></i>Add New Waste Record</h6>
+      </div>
+      <div class="p-4">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-bold">Food Item Name <span class="text-danger">*</span></label>
+              <input type="text" name="food_name" class="form-control" placeholder="e.g. Cooked Rice, Bread, Vegetables" required/>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">Quantity <span class="text-danger">*</span></label>
+              <input type="number" name="quantity" class="form-control" step="0.01" min="0.01" placeholder="0.00" required/>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">Unit <span class="text-danger">*</span></label>
+              <select name="unit" class="form-select" required>
+                <option value="kg">Kilograms (kg)</option>
+                <option value="g">Grams (g)</option>
+                <option value="L">Litres (L)</option>
+                <option value="pieces">Pieces</option>
+                <option value="plates">Plates</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">Category <span class="text-danger">*</span></label>
+              <select name="category" class="form-select" required>
+                <option value="Vegetables">Vegetables</option>
+                <option value="Fruits">Fruits</option>
+                <option value="Grains">Grains / Cereals</option>
+                <option value="Dairy">Dairy Products</option>
+                <option value="Meat">Meat / Poultry</option>
+                <option value="Cooked Food">Cooked Food</option>
+                <option value="Beverages">Beverages</option>
+                <option value="Snacks">Snacks / Bakery</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">Reason for Waste <span class="text-danger">*</span></label>
+              <select name="reason" class="form-select" required>
+                <option value="Expired">Expired / Spoiled</option>
+                <option value="Overcooked">Overcooked / Burned</option>
+                <option value="Overportioned">Over-portioned</option>
+                <option value="Not consumed">Not consumed in time</option>
+                <option value="Improper storage">Improper storage</option>
+                <option value="Preparation waste">Preparation waste</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">Date of Waste <span class="text-danger">*</span></label>
+              <input type="date" name="waste_date" class="form-control" value="{{ today }}" required/>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">Notes <span class="text-muted fw-normal">(optional)</span></label>
+              <textarea name="notes" class="form-control" rows="3" placeholder="Any additional details..."></textarea>
+            </div>
+            <div class="col-12 d-flex gap-2 pt-2">
+              <button type="submit" class="btn btn-green px-4"><i class="fas fa-save me-2"></i>Save Record</button>
+              <a href="{{ url_for('waste_list') }}" class="btn btn-outline-secondary px-4" style="border-radius:10px;">Cancel</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card-custom mt-3 p-3" style="background:#f0fdf4;border-color:#bbf7d0;">
+      <p class="mb-0" style="font-size:.82rem;color:#166534;">
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>Tip:</strong> Tracking waste helps you identify patterns. Most households waste the most on vegetables and cooked food — knowing this helps you plan better!
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

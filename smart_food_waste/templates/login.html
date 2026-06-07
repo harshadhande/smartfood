@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block auth_content %}
+<style>
+  body { background: linear-gradient(135deg, #1b5e3b 0%, #2d9b6a 50%, #4ade80 100%); min-height:100vh; }
+  .auth-wrapper { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .auth-card { background:#fff; border-radius:24px; box-shadow:0 24px 80px rgba(0,0,0,.2);
+    width:100%; max-width:440px; overflow:hidden; }
+  .auth-header { background:linear-gradient(135deg, #1b5e3b, #2d9b6a); padding:36px 32px 28px; text-align:center; }
+  .auth-header .logo-circle { width:64px; height:64px; background:rgba(255,255,255,.2);
+    border-radius:20px; display:flex; align-items:center; justify-content:center;
+    font-size:28px; color:#fff; margin:0 auto 14px; }
+  .auth-header h2 { color:#fff; font-family:'Poppins',sans-serif; font-weight:800; font-size:1.5rem; margin:0; }
+  .auth-header p { color:rgba(255,255,255,.75); font-size:.85rem; margin:4px 0 0; }
+  .auth-body { padding:32px; }
+  .form-label { font-weight:700; font-size:.82rem; color:#374151; margin-bottom:6px; }
+  .input-icon { position:relative; }
+  .input-icon i { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#9ca3af; }
+  .input-icon .form-control { padding-left:38px; }
+  .btn-auth { background:linear-gradient(135deg,#2d9b6a,#1b5e3b); color:#fff; border:none;
+    border-radius:12px; padding:13px; font-weight:700; font-size:.95rem; width:100%;
+    transition:.2s; }
+  .btn-auth:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(45,155,106,.4); color:#fff; }
+  .demo-creds { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px;
+    padding:12px 16px; margin-bottom:20px; font-size:.8rem; }
+</style>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo-circle"><i class="fas fa-leaf"></i></div>
+      <h2>SmartFWMS</h2>
+      <p>Smart Food Waste Management System</p>
+    </div>
+    <div class="auth-body">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} py-2 mb-3" style="border-radius:10px;font-size:.82rem;">{{ msg }}</div>
+      {% endfor %}{% endif %}{% endwith %}
+      <div class="demo-creds">
+        <strong><i class="fas fa-key me-1 text-success"></i>Demo Credentials</strong><br>
+        <span class="text-muted">Admin: admin@sfwms.com / admin123</span>
+      </div>
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Email Address</label>
+          <div class="input-icon">
+            <i class="fas fa-envelope"></i>
+            <input type="email" name="email" class="form-control" placeholder="you@example.com" required/>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Password</label>
+          <div class="input-icon">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="password" class="form-control" placeholder="••••••••" required/>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-auth"><i class="fas fa-right-to-bracket me-2"></i>Sign In</button>
+      </form>
+      <p class="text-center mt-3 mb-0" style="font-size:.85rem;">Don't have an account?
+        <a href="{{ url_for('register') }}" style="color:#2d9b6a;font-weight:700;">Register here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
